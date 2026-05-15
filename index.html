@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeMaster — Toget System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0d1117;
+    --surface2: #111820;
+    --border: #1e2d3d;
+    --accent: #00e5ff;
+    --accent2: #f5a623;
+    --green: #00c853;
+    --red: #ff3d57;
+    --text: #e2eaf4;
+    --muted: #5a7a94;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    padding: 28px 0 20px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 1;
+  }
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+  .logo span { color: var(--accent2); }
+  .header-title {
+    font-family: var(--sans);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .header-title em { color: var(--accent); font-style: normal; }
+
+  /* NAV */
+  nav {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    padding: 16px 0 0;
+  }
+  nav button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  nav button:hover { border-color: var(--accent); color: var(--accent); }
+  nav button.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 700; }
+
+  /* SECTIONS */
+  .section { display: none; padding: 32px 0; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    width: 3px;
+    height: 12px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  h2 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+  h3 { font-size: 16px; font-weight: 700; margin-bottom: 10px; color: var(--accent2); }
+  p { font-size: 14px; line-height: 1.7; color: #9ab0c4; margin-bottom: 10px; }
+
+  /* RULE CARDS */
+  .rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .rule-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 18px;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .rule-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rule-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    opacity: 0.6;
+    margin-bottom: 6px;
+  }
+  .rule-heading { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .rule-body { font-size: 12px; line-height: 1.6; color: var(--muted); }
+
+  /* TRADE PLANNER */
+  .form-row { margin-bottom: 18px; }
+  label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input[type="number"] { -moz-appearance: textfield; }
+
+  .btn {
+    background: var(--accent);
+    color: #000;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn:hover { opacity: 0.85; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-sm { padding: 8px 16px; font-size: 10px; }
+
+  /* RESULT BOX */
+  .result-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    margin-top: 20px;
+    display: none;
+  }
+  .result-box.show { display: block; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .result-item { }
+  .result-label { font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; }
+  .result-val { font-family: var(--mono); font-size: 20px; font-weight: 700; margin-top: 3px; }
+  .result-val.green { color: var(--green); }
+  .result-val.red { color: var(--red); }
+  .result-val.accent { color: var(--accent); }
+  .result-val.warn { color: var(--accent2); }
+
+  .verdict {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.6;
+    border-left: 3px solid;
+  }
+  .verdict.good { border-color: var(--green); background: rgba(0,200,83,0.07); color: var(--green); }
+  .verdict.warn { border-color: var(--accent2); background: rgba(245,166,35,0.07); color: var(--accent2); }
+  .verdict.bad { border-color: var(--red); background: rgba(255,61,87,0.07); color: var(--red); }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: #9ab0c4;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li.checked { color: var(--green); text-decoration: line-through; opacity: 0.6; }
+  .check-box {
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 10px;
+  }
+  .checklist li.checked .check-box { background: var(--green); border-color: var(--green); color: #000; }
+
+  /* JOURNAL */
+  .journal-entry {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    margin-bottom: 10px;
+    position: relative;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+  .entry-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .entry-pair { font-family: var(--mono); font-size: 14px; font-weight: 700; }
+  .entry-date { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .entry-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+  .tag-long { background: rgba(0,200,83,0.15); color: var(--green); border: 1px solid rgba(0,200,83,0.3); }
+  .tag-short { background: rgba(255,61,87,0.15); color: var(--red); border: 1px solid rgba(255,61,87,0.3); }
+  .tag-win { background: rgba(0,229,255,0.12); color: var(--accent); border: 1px solid rgba(0,229,255,0.25); }
+  .tag-loss { background: rgba(255,61,87,0.12); color: var(--red); border: 1px solid rgba(255,61,87,0.25); }
+  .tag-neutral { background: rgba(90,122,148,0.15); color: var(--muted); border: 1px solid rgba(90,122,148,0.3); }
+  .entry-rr { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .entry-notes { font-size: 12px; color: #7a9ab0; margin-top: 8px; line-height: 1.5; font-style: italic; }
+  .entry-delete {
+    position: absolute; top: 12px; right: 12px;
+    background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px;
+    transition: color 0.2s;
+  }
+  .entry-delete:hover { color: var(--red); }
+
+  /* STATS BAR */
+  .stats-bar { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+  .stat-item { }
+  .stat-label { font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; }
+  .stat-val { font-family: var(--mono); font-size: 22px; font-weight: 700; margin-top: 3px; }
+
+  /* GLOSSARY */
+  .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .gloss-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    transition: border-color 0.2s;
+  }
+  .gloss-card:hover { border-color: var(--accent2); }
+  .gloss-term { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent2); margin-bottom: 6px; }
+  .gloss-def { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* RISK BAR */
+  .risk-meter { margin-top: 16px; }
+  .risk-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .risk-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease, background 0.5s; }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } .result-grid { grid-template-columns: 1fr; } }
+
+  /* PULSE DOT */
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green);
+    animation: pulse 1.5s infinite;
+    display: inline-block;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,200,83,0.4); }
+    50% { opacity: 0.7; box-shadow: 0 0 0 5px rgba(0,200,83,0); }
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  .tip-box {
+    border-left: 3px solid var(--accent2);
+    background: rgba(245,166,35,0.05);
+    padding: 12px 16px;
+    border-radius: 0 3px 3px 0;
+    font-size: 12px;
+    color: var(--accent2);
+    font-family: var(--mono);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="logo">Toget <span>//</span> Trading System</div>
+      <div class="header-title">Trade<em>Master</em></div>
+    </div>
+    <nav id="main-nav">
+      <button class="active" onclick="showSection('rules')">Regler</button>
+      <button onclick="showSection('planner')">Trade Planner</button>
+      <button onclick="showSection('journal')">Journal</button>
+      <button onclick="showSection('checklist')">Sjekkliste</button>
+      <button onclick="showSection('glossary')">Ordbok</button>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ===== RULES ===== -->
+  <section id="rules" class="section active">
+    <div class="card">
+      <div class="card-title">Kjerneprinsippene</div>
+      <h2>De 10 Gyldne Reglene</h2>
+      <p>Basert på Thomas Toget sitt trading-dokument. Lær og internalisér disse før du åpner en eneste posisjon.</p>
+    </div>
+
+    <div class="rules-grid">
+      <div class="rule-card">
+        <div class="rule-num">01</div>
+        <div class="rule-heading">Invester ikke på bekostning av livet</div>
+        <div class="rule-body">Investeringen din bør alltid være et nesten ubetydelig beløp. Hvis du taper det, skal det svi litt – men ikke ødelegge livet ditt. Aldri gå all-in.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">02</div>
+        <div class="rule-heading">Spot først – deretter futures</div>
+        <div class="rule-body">Øv via spot eller demo-konto. Tegn opp levels. Demotrade. Kun etter dette kan du vurdere leverage/futures.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">03</div>
+        <div class="rule-heading">Stop Loss + Risk Management</div>
+        <div class="rule-body">Du overlever ikke uten disse to. De er langt mer kompliserte enn de høres ut. Les, forstå – og FØRST DERETTER trade.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">04</div>
+        <div class="rule-heading">Det finnes ingen gode assets</div>
+        <div class="rule-body">Ikke bli følelsesmessig knyttet til en coin eller aksje. Målet er å tjene penger. Trade charten – ikke historien.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">05</div>
+        <div class="rule-heading">Hold tapene små</div>
+        <div class="rule-body">Ikke håp at en trade snur. Hvis den går feil vei → EXIT. Start på nytt. Ikke gi kontrollen til markedet.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">06</div>
+        <div class="rule-heading">Ha alltid en plan</div>
+        <div class="rule-body">Ikke trade uten å ha planlagt Entry, Exit (TP) og Invalidation point (SL). Ingen plan = gambling.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">07</div>
+        <div class="rule-heading">3–5% risiko per trade</div>
+        <div class="rule-body">Risiker aldri mer enn 3–5% av porteføljen på én trade. Selv med 70% win rate kan du få 6 tap på rad.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">08</div>
+        <div class="rule-heading">Trade med trenden</div>
+        <div class="rule-body">Trade med trenden, så ofte som mulig. Metodene trenger ekte markedstesting. Trade mye og la markedet gi feedback.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">09</div>
+        <div class="rule-heading">S/R er kongen</div>
+        <div class="rule-body">Support & Resistance er det mest undervurderte verktøyet. Mange suksessfulle tradere bruker kun S/R. Resistance blir support etter breakout.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">10</div>
+        <div class="rule-heading">Journalfør alt</div>
+        <div class="rule-body">Journalfør alle trades. Ta notater. Fortsett å lære. Trading er det mest givende yrket som finnes – men det er ikke enkelt.</div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="card">
+      <div class="card-title">Nøkkelsitat</div>
+      <p style="font-family: var(--mono); font-size: 14px; color: var(--accent2); line-height: 1.8;">
+        "Trading er enkelt, men ekstremt vanskelig å følge disiplinert."<br>
+        <span style="color: var(--muted); font-size: 11px;">— Thomas Toget</span>
+      </p>
+      <p style="margin-top: 12px;">Målet er ikke å vinne hver trade – men å overleve lenge nok til å tjene penger.</p>
+    </div>
+  </section>
+
+  <!-- ===== PLANNER ===== -->
+  <section id="planner" class="section">
+    <div class="card">
+      <div class="card-title">Trade Kalkulator</div>
+      <h2>Planlegg traden din</h2>
+      <p>Fyll ut feltene under. Appen beregner automatisk R:R, position size og om traden møter Toget-reglene.</p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="card-title">Kapital &amp; Risiko</div>
+          <div class="form-row">
+            <label>Total Kapital ($)</label>
+            <input type="number" id="capital" placeholder="eks. 10000" oninput="calculate()">
+          </div>
+          <div class="form-row">
+            <label>Risiko per trade (%)</label>
+            <input type="number" id="risk_pct" placeholder="3–5" min="0.1" max="20" value="3" oninput="calculate()">
+          </div>
+          <div class="risk-meter">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-family:var(--mono);font-size:10px;color:var(--muted)">RISIKO NIVÅ</span>
+              <span id="risk-label" style="font-family:var(--mono);font-size:10px;color:var(--green)">KONSERVATIV</span>
+            </div>
+            <div class="risk-track"><div class="risk-fill" id="risk-bar" style="width:30%;background:var(--green)"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Trade Detaljer</div>
+          <div class="form-row">
+            <label>Retning</label>
+            <select id="direction" onchange="calculate()">
+              <option value="long">LONG (kjøper, forventer opp)</option>
+              <option value="short">SHORT (selger, forventer ned)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Entry pris ($)</label>
+            <input type="number" id="entry" placeholder="eks. 50000" oninput="calculate()">
+          </div>
+          <div class="form-row">
+            <label>Stop Loss pris ($)</label>
+            <input type="number" id="stop_loss" placeholder="eks. 48000" oninput="calculate()">
+          </div>
+          <div class="form-row">
+            <label>Take Profit pris ($)</label>
+            <input type="number" id="take_profit" placeholder="eks. 54000" oninput="calculate()">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title">Setup Kvalitet</div>
+          <div class="form-row">
+            <label>Entry trigger</label>
+            <select id="entry_trigger" onchange="calculate()">
+              <option value="">— Velg trigger —</option>
+              <option value="support_bounce">Support Bounce</option>
+              <option value="resistance_break">Resistance Breakout</option>
+              <option value="retest">Retest av brutt nivå</option>
+              <option value="hammer">Hammer Candlestick</option>
+              <option value="engulfing">Engulfing Candle</option>
+              <option value="ema_bounce">EMA50 Bounce</option>
+              <option value="breakdown">Breakdown (short)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Confluence faktorer</label>
+            <select id="confluence" onchange="calculate()">
+              <option value="1">1 faktor (svak)</option>
+              <option value="2" selected>2 faktorer (ok)</option>
+              <option value="3">3+ faktorer (sterk)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Notat / begrunnelse</label>
+            <textarea id="trade_note" rows="3" placeholder="Skriv kort begrunnelse for traden..."></textarea>
+          </div>
+          <button class="btn" onclick="calculate(); document.getElementById('result-box').classList.add('show')">
+            Beregn Trade →
+          </button>
+        </div>
+
+        <div class="result-box" id="result-box">
+          <div class="card-title">Resultat</div>
+          <div class="result-grid" id="result-grid"></div>
+          <div id="verdict-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:right;margin-top:8px">
+      <button class="btn btn-danger btn-sm" onclick="saveToJournal()">Lagre i Journal →</button>
+    </div>
+  </section>
+
+  <!-- ===== JOURNAL ===== -->
+  <section id="journal" class="section">
+    <div class="card">
+      <div class="card-title"><span class="live-dot"></span>&nbsp;Trade Journal</div>
+      <h2>Din Trading Historikk</h2>
+      <p>Alle trades du planlegger i kalkulatoren kan lagres her. Journalfør alltid — det er regelen.</p>
+    </div>
+
+    <div class="stats-bar" id="journal-stats">
+      <div class="stat-item"><div class="stat-label">Totale trades</div><div class="stat-val" id="stat-total" style="color:var(--accent)">0</div></div>
+      <div class="stat-item"><div class="stat-label">Vunnet</div><div class="stat-val" id="stat-win" style="color:var(--green)">0</div></div>
+      <div class="stat-item"><div class="stat-label">Tapt</div><div class="stat-val" id="stat-loss" style="color:var(--red)">0</div></div>
+      <div class="stat-item"><div class="stat-label">Win Rate</div><div class="stat-val" id="stat-wr" style="color:var(--accent2)">—</div></div>
+      <div class="stat-item"><div class="stat-label">Gj. R:R</div><div class="stat-val" id="stat-rr" style="color:var(--accent)">—</div></div>
+    </div>
+
+    <div id="journal-entries">
+      <div style="text-align:center;padding:40px;color:var(--muted);font-family:var(--mono);font-size:12px;">
+        Ingen trades ennå. Planlegg en trade i kalkulatoren og lagre den.
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">Legg til manuell trade</div>
+      <div class="two-col">
+        <div>
+          <div class="form-row">
+            <label>Ticker / Par</label>
+            <input type="text" id="m-pair" placeholder="eks. BTC/USDT">
+          </div>
+          <div class="form-row">
+            <label>Retning</label>
+            <select id="m-dir"><option value="long">LONG</option><option value="short">SHORT</option></select>
+          </div>
+          <div class="form-row">
+            <label>Resultat</label>
+            <select id="m-result"><option value="win">Win ✓</option><option value="loss">Loss ✗</option><option value="open">Åpen</option></select>
+          </div>
+        </div>
+        <div>
+          <div class="form-row">
+            <label>R:R oppnådd</label>
+            <input type="number" id="m-rr" placeholder="eks. 2.5" step="0.1">
+          </div>
+          <div class="form-row">
+            <label>Notat</label>
+            <textarea id="m-note" rows="3" placeholder="Hva lærte du?"></textarea>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-sm" onclick="addManualEntry()">Legg til →</button>
+    </div>
+  </section>
+
+  <!-- ===== CHECKLIST ===== -->
+  <section id="checklist" class="section">
+    <div class="card">
+      <div class="card-title">Pre-Trade Sjekkliste</div>
+      <h2>Før du trykker kjøp</h2>
+      <p>Kryss av alle punktene <em>før</em> du går inn i en trade. Dette er Toget-systemets disiplinprotokoll.</p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="card-title">Trade Setup</div>
+          <ul class="checklist" id="cl-setup">
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Jeg har identifisert en klar entry trigger</li>
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Entry pris er bestemt på forhånd</li>
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Stop Loss er satt (invalidation point)</li>
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Take Profit er satt</li>
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>R:R er minst 1.5:1</li>
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Jeg har minst 2 confluence faktorer</li>
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Jeg trader med trenden</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Risk Management</div>
+          <ul class="checklist" id="cl-risk">
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Jeg risikerer maks 3–5% av kapitalen</li>
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Position size er beregnet korrekt</li>
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Jeg har råd til å tape dette beløpet</li>
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Jeg er ikke i FOMO-modus</li>
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Jeg er ikke emosjonelt knyttet til asset</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Mental Sjekk</div>
+          <ul class="checklist" id="cl-mental">
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Jeg er ikke trøtt eller stresset</li>
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Jeg tar ikke hevn etter forrige tap</li>
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Jeg har ikke gått inn i traden av håp</li>
+            <li onclick="toggleCheck(this)"><span class="check-box"></span>Jeg aksepterer fullt tap som mulig utfall</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="card-title">Fremdrift</div>
+          <div style="font-family:var(--mono);font-size:28px;font-weight:700;color:var(--accent)" id="cl-progress">0 / 16</div>
+        </div>
+        <button class="btn btn-sm" onclick="resetChecklist()">Nullstill →</button>
+      </div>
+      <div class="risk-track" style="margin-top:12px"><div class="risk-fill" id="cl-bar" style="width:0%;background:var(--accent)"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== GLOSSARY ===== -->
+  <section id="glossary" class="section">
+    <div class="card">
+      <div class="card-title">Trading Ordbok</div>
+      <h2>Grunnleggende Begreper</h2>
+      <p>Fra dokumentet til Thomas Toget — alle viktige begreper du trenger å forstå.</p>
+    </div>
+
+    <div class="glossary-grid" id="glossary-grid"></div>
+  </section>
+
+</div><!-- /container -->
+
+<script>
+// ===================== UTILS =====================
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ===================== CALCULATE =====================
+let lastTrade = null;
+
+function calculate() {
+  const capital = parseFloat(document.getElementById('capital').value);
+  const riskPct = parseFloat(document.getElementById('risk_pct').value);
+  const entry = parseFloat(document.getElementById('entry').value);
+  const sl = parseFloat(document.getElementById('stop_loss').value);
+  const tp = parseFloat(document.getElementById('take_profit').value);
+  const dir = document.getElementById('direction').value;
+  const trigger = document.getElementById('entry_trigger').value;
+  const confluence = parseInt(document.getElementById('confluence').value);
+
+  // Risk meter
+  const bar = document.getElementById('risk-bar');
+  const rlabel = document.getElementById('risk-label');
+  if (!isNaN(riskPct)) {
+    const pct = Math.min(riskPct / 10 * 100, 100);
+    bar.style.width = pct + '%';
+    if (riskPct <= 3) { bar.style.background = 'var(--green)'; rlabel.style.color = 'var(--green)'; rlabel.textContent = 'KONSERVATIV'; }
+    else if (riskPct <= 5) { bar.style.background = 'var(--accent2)'; rlabel.style.color = 'var(--accent2)'; rlabel.textContent = 'AGGRESSIV'; }
+    else { bar.style.background = 'var(--red)'; rlabel.style.color = 'var(--red)'; rlabel.textContent = '⚠ FOR HØYT'; }
+  }
+
+  if (isNaN(capital) || isNaN(entry) || isNaN(sl) || isNaN(tp) || isNaN(riskPct)) return;
+
+  const maxLoss = capital * (riskPct / 100);
+  let slDist, tpDist;
+
+  if (dir === 'long') {
+    slDist = entry - sl;
+    tpDist = tp - entry;
+  } else {
+    slDist = sl - entry;
+    tpDist = entry - tp;
+  }
+
+  if (slDist <= 0 || tpDist <= 0) {
+    document.getElementById('result-grid').innerHTML = '<div style="color:var(--red);font-family:var(--mono);font-size:12px;grid-column:1/-1">⚠ Sjekk prisene — SL/TP må være på riktig side av entry.</div>';
+    return;
+  }
+
+  const slPct = (slDist / entry) * 100;
+  const tpPct = (tpDist / entry) * 100;
+  const rr = tpDist / slDist;
+  const positionSize = maxLoss / slDist;
+  const positionValue = positionSize * entry;
+
+  lastTrade = { capital, riskPct, entry, sl, tp, dir, trigger, confluence, maxLoss, rr, positionSize, positionValue, slPct, tpPct };
+
+  const grid = document.getElementById('result-grid');
+  grid.innerHTML = `
+    <div class="result-item"><div class="result-label">Maks tap ($)</div><div class="result-val red">$${maxLoss.toFixed(0)}</div></div>
+    <div class="result-item"><div class="result-label">R:R Ratio</div><div class="result-val ${rr >= 2 ? 'green' : rr >= 1.5 ? 'accent' : 'red'}">${rr.toFixed(2)}:1</div></div>
+    <div class="result-item"><div class="result-label">Position size (enheter)</div><div class="result-val accent">${positionSize.toFixed(4)}</div></div>
+    <div class="result-item"><div class="result-label">Position verdi ($)</div><div class="result-val warn">$${positionValue.toFixed(0)}</div></div>
+    <div class="result-item"><div class="result-label">SL avstand</div><div class="result-val red">${slPct.toFixed(2)}%</div></div>
+    <div class="result-item"><div class="result-label">TP avstand</div><div class="result-val green">${tpPct.toFixed(2)}%</div></div>
+  `;
+
+  let score = 0;
+  let messages = [];
+
+  if (riskPct <= 5) { score++; } else { messages.push('⚠ Du risikerer over 5% — bryter Toget-regelen'); }
+  if (rr >= 2) { score += 2; } else if (rr >= 1.5) { score++; messages.push('→ R:R under 2:1 — kan forbedres'); } else { messages.push('✗ R:R under 1.5:1 — for lav'); }
+  if (trigger) { score++; } else { messages.push('→ Ingen entry trigger valgt'); }
+  if (confluence >= 2) { score++; } else { messages.push('→ Kun 1 confluence faktor — vurder å vente'); }
+
+  const vbox = document.getElementById('verdict-box');
+  let cls, icon, title;
+  if (score >= 4) { cls = 'good'; icon = '✓'; title = 'HIGH PROBABILITY SETUP'; }
+  else if (score >= 2) { cls = 'warn'; icon = '→'; title = 'MIDDELS SETUP — VÆR FORSIKTIG'; }
+  else { cls = 'bad'; icon = '✗'; title = 'SVAK SETUP — VURDER Å VENTE'; }
+
+  vbox.innerHTML = `<div class="verdict ${cls}"><strong>${icon} ${title}</strong><br>${messages.length ? messages.join('<br>') : 'Alle nøkkelregler er fulgt. Bra planlegging!'}</div>`;
+}
+
+// ===================== JOURNAL =====================
+let journal = JSON.parse(localStorage.getItem('toget_journal') || '[]');
+
+function saveJournal() {
+  localStorage.setItem('toget_journal', JSON.stringify(journal));
+  renderJournal();
+}
+
+function saveToJournal() {
+  if (!lastTrade) { alert('Beregn en trade først i kalkulatoren.'); return; }
+  const pair = prompt('Ticker/par (eks. BTC/USDT):') || 'Ukjent';
+  const result = prompt('Resultat? (win/loss/open):') || 'open';
+  journal.unshift({
+    id: Date.now(),
+    pair,
+    dir: lastTrade.dir,
+    entry: lastTrade.entry,
+    sl: lastTrade.sl,
+    tp: lastTrade.tp,
+    rr: lastTrade.rr,
+    riskPct: lastTrade.riskPct,
+    result,
+    note: document.getElementById('trade_note').value,
+    date: new Date().toLocaleDateString('no-NO')
+  });
+  saveJournal();
+  alert('Trade lagret i journalen!');
+}
+
+function addManualEntry() {
+  const pair = document.getElementById('m-pair').value || 'Ukjent';
+  const dir = document.getElementById('m-dir').value;
+  const result = document.getElementById('m-result').value;
+  const rr = parseFloat(document.getElementById('m-rr').value) || null;
+  const note = document.getElementById('m-note').value;
+  journal.unshift({ id: Date.now(), pair, dir, result, rr, note, date: new Date().toLocaleDateString('no-NO'), manual: true });
+  saveJournal();
+  document.getElementById('m-pair').value = '';
+  document.getElementById('m-note').value = '';
+}
+
+function deleteEntry(id) {
+  journal = journal.filter(e => e.id !== id);
+  saveJournal();
+}
+
+function renderJournal() {
+  const cont = document.getElementById('journal-entries');
+  if (!journal.length) {
+    cont.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-family:var(--mono);font-size:12px;">Ingen trades ennå. Planlegg en trade i kalkulatoren og lagre den.</div>';
+  } else {
+    cont.innerHTML = journal.map(e => `
+      <div class="journal-entry">
+        <button class="entry-delete" onclick="deleteEntry(${e.id})">✕</button>
+        <div class="entry-header">
+          <div class="entry-pair">${e.pair}</div>
+          <div class="entry-date">${e.date}</div>
+        </div>
+        ${e.entry ? `<div class="entry-rr">Entry: $${e.entry} | SL: $${e.sl} | TP: $${e.tp}</div>` : ''}
+        ${e.riskPct ? `<div class="entry-rr">Risiko: ${e.riskPct}%</div>` : ''}
+        <div class="entry-tags">
+          <span class="tag ${e.dir === 'long' ? 'tag-long' : 'tag-short'}">${e.dir}</span>
+          <span class="tag ${e.result === 'win' ? 'tag-win' : e.result === 'loss' ? 'tag-loss' : 'tag-neutral'}">${e.result === 'win' ? '✓ Win' : e.result === 'loss' ? '✗ Loss' : '⟳ Open'}</span>
+          ${e.rr ? `<span class="tag tag-neutral">R:R ${parseFloat(e.rr).toFixed(2)}:1</span>` : ''}
+        </div>
+        ${e.note ? `<div class="entry-notes">"${e.note}"</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  // Stats
+  const total = journal.length;
+  const wins = journal.filter(e => e.result === 'win').length;
+  const losses = journal.filter(e => e.result === 'loss').length;
+  const wr = total > 0 ? ((wins / (wins + losses)) * 100).toFixed(0) : '—';
+  const rrVals = journal.filter(e => e.rr).map(e => parseFloat(e.rr));
+  const avgRR = rrVals.length ? (rrVals.reduce((a,b)=>a+b,0)/rrVals.length).toFixed(2) : '—';
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-win').textContent = wins;
+  document.getElementById('stat-loss').textContent = losses;
+  document.getElementById('stat-wr').textContent = wr !== '—' ? wr + '%' : '—';
+  document.getElementById('stat-rr').textContent = avgRR !== '—' ? avgRR + ':1' : '—';
+}
+
+renderJournal();
+
+// ===================== CHECKLIST =====================
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  if (el.classList.contains('checked')) el.querySelector('.check-box').textContent = '✓';
+  else el.querySelector('.check-box').textContent = '';
+  updateCheckProgress();
+}
+
+function updateCheckProgress() {
+  const all = document.querySelectorAll('.checklist li');
+  const checked = document.querySelectorAll('.checklist li.checked');
+  const total = all.length;
+  const done = checked.length;
+  document.getElementById('cl-progress').textContent = `${done} / ${total}`;
+  const pct = (done / total) * 100;
+  const bar = document.getElementById('cl-bar');
+  bar.style.width = pct + '%';
+  if (pct < 50) bar.style.background = 'var(--red)';
+  else if (pct < 80) bar.style.background = 'var(--accent2)';
+  else bar.style.background = 'var(--green)';
+}
+
+function resetChecklist() {
+  document.querySelectorAll('.checklist li').forEach(li => {
+    li.classList.remove('checked');
+    li.querySelector('.check-box').textContent = '';
+  });
+  updateCheckProgress();
+}
+
+// ===================== GLOSSARY =====================
+const glossaryData = [
+  { term: 'Exchange', def: 'Markedsplass for kjøp og salg av krypto. Eks: Bybit, Binance, Coinbase, Liquid.' },
+  { term: 'FOMO', def: 'Fear Of Missing Out. Går inn uten analyse fordi man er redd for å gå glipp av profitt.' },
+  { term: 'Bull Market', def: 'Periode hvor prisene stiger over tid og lager nye highs.' },
+  { term: 'Bear Market', def: 'Periode hvor prisene faller over lengre tid. Kan inneholde korte bullish perioder.' },
+  { term: 'FUD', def: 'Fear, Uncertainty, Doubt. Negativ info eller rykter som sprer frykt i markedet.' },
+  { term: 'Day Trading', def: 'Åpner og lukker en trade samme dag. Ingen posisjon over natten.' },
+  { term: 'Swing Trading', def: 'Holder trades i flere dager eller uker. Ca. 2–3 trades per uke.' },
+  { term: 'Leverage', def: 'Trader med mer kapital enn du har. 2x leverage = $1000 styrer $2000.' },
+  { term: 'Margin', def: 'Kapitalen du stiller for å åpne en leveraged trade. Med 5x: $200 margin → $1000 posisjon.' },
+  { term: 'Long', def: 'Du satser på at prisen skal opp. Med leverage multipliseres profitt og tap.' },
+  { term: 'Short', def: 'Det motsatte av Long. Du tjener når prisen går ned.' },
+  { term: 'Volatility', def: 'Hvor mye prisen beveger seg. Traders liker balansert volatilitet.' },
+  { term: 'ROE', def: 'Return on Equity. Avkastning basert på faktisk kapital, ikke inkl. leverage.' },
+  { term: 'Altcoin', def: 'Alle kryptovalutaer bortsett fra Bitcoin. Eks: ETH, SOL, DOGE.' },
+  { term: 'Support (S)', def: 'Prisnivå hvor demand > supply. Kjøpere er sterke her og prisen bouncer opp.' },
+  { term: 'Resistance (R)', def: 'Prisnivå hvor supply > demand. Selgere er sterke her og prisen snur ned.' },
+  { term: 'Breakout', def: 'Prisen bryter gjennom resistance. Skjer ofte etter at nivået er testet mange ganger.' },
+  { term: 'Breakdown', def: 'Prisen bryter gjennom support. Resulterer ofte i kraftig nedgang.' },
+  { term: 'Retest', def: 'Prisen bryter et nivå, går tilbake til det, og nivået holder. Bekrefter breakout.' },
+  { term: 'Level Flip', def: 'Support blir resistance etter breakdown. Resistance blir support etter breakout.' },
+  { term: 'Hammer', def: 'Bullish reversal candle. Kort body, lang nedre wick. Indikerer at demand tar over.' },
+  { term: 'Engulfing', def: 'En candle fullstendig overtar forrige candle. Signaliserer trend reversal.' },
+  { term: 'Stop Loss (SL)', def: 'Prisnivå hvor traden avsluttes med tap. Invalidation point. EXIT her alltid.' },
+  { term: 'Take Profit (TP)', def: 'Prisnivå hvor du tar gevinst. Bestemmes av S/R og trendstruktur.' },
+  { term: 'Risk/Reward (R:R)', def: 'Forholdet mellom mulig gevinst og mulig tap. Bør alltid være ≥ 1.5:1.' },
+  { term: 'Confluence', def: 'Flere faktorer som støtter samme trade. Jo flere, jo høyere sannsynlighet.' },
+  { term: 'Position Size', def: 'Størrelsen på posisjonen din. Beregnes ut fra stop loss og maks risiko.' },
+  { term: 'EMA50', def: 'Eksponentielt glidende snitt over 50 perioder. Fungerer som dynamisk S/R.' },
+  { term: 'Demand Zone', def: 'Område med sterke kjøpsordrer. Prisen bouncer opp herfra. Lang nedre wick.' },
+  { term: 'Supply Zone', def: 'Område med sterke salgsordrer. Prisen reverserer ned. Lang øvre wick.' },
+];
+
+const gg = document.getElementById('glossary-grid');
+glossaryData.forEach(item => {
+  gg.innerHTML += `<div class="gloss-card"><div class="gloss-term">${item.term}</div><div class="gloss-def">${item.def}</div></div>`;
+});
+</script>
+</body>
+</html>

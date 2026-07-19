@@ -356,6 +356,50 @@
     line-height: 1.6;
     margin-bottom: 16px;
   }
+
+  /* BOT SIGNAL */
+  .bot-status { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .bot-status.err { color: var(--red); }
+
+  .signal-hero { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  .signal-badge {
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: 1px;
+    padding: 14px 22px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .signal-badge.long { color: var(--green); border-color: var(--green); background: rgba(0,200,83,0.08); }
+  .signal-badge.short { color: var(--red); border-color: var(--red); background: rgba(255,61,87,0.08); }
+  .signal-badge.neutral { color: var(--accent2); border-color: var(--accent2); background: rgba(245,166,35,0.08); }
+
+  .confidence-track { width: 220px; height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
+  .confidence-fill { height: 100%; border-radius: 5px; transition: width 0.5s ease, background 0.5s; }
+
+  .factor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 18px; }
+  .factor-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 14px; }
+  .factor-name { font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .factor-value { font-family: var(--mono); font-size: 14px; font-weight: 700; }
+  .factor-bar-track { height: 4px; background: var(--border); border-radius: 2px; margin-top: 10px; position: relative; overflow: hidden; }
+  .factor-bar-fill { position: absolute; top: -3px; width: 8px; height: 10px; border-radius: 2px; transform: translateX(-50%); }
+  .factor-note { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+  .zone-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .zone-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 3px; font-family: var(--mono); font-size: 12px; }
+  .zone-row.demand { background: rgba(0,200,83,0.07); border-left: 3px solid var(--green); }
+  .zone-row.supply { background: rgba(255,61,87,0.07); border-left: 3px solid var(--red); }
+  .zone-strength { color: var(--muted); font-size: 10px; }
+
+  #bot-chart { width: 100%; height: 260px; display: block; background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; }
+
+  .match-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .match-row { display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 11px; padding: 7px 10px; background: var(--surface2); border-radius: 3px; border: 1px solid var(--border); }
+
+  .bot-toggle { display: flex; align-items: center; gap: 6px; margin: 0; text-transform: none; font-size: 11px; color: var(--muted); cursor: pointer; }
+  .bot-toggle input { width: auto; }
 </style>
 </head>
 <body>
@@ -369,6 +413,7 @@
     <nav id="main-nav">
       <button class="active" onclick="showSection('rules')">Regler</button>
       <button onclick="showSection('planner')">Trade Planner</button>
+      <button onclick="showSection('bot')">Bot-signal</button>
       <button onclick="showSection('journal')">Journal</button>
       <button onclick="showSection('checklist')">Sjekkliste</button>
       <button onclick="showSection('glossary')">Ordbok</button>
@@ -547,6 +592,75 @@
 
     <div style="text-align:right;margin-top:8px">
       <button class="btn btn-danger btn-sm" onclick="saveToJournal()">Lagre i Journal →</button>
+    </div>
+  </section>
+
+  <!-- ===== BOT SIGNAL ===== -->
+  <section id="bot" class="section">
+    <div class="card">
+      <div class="card-title"><span class="live-dot"></span>&nbsp;Bot-signal (Beta)</div>
+      <h2>Bitcoin Prediksjonsmotor</h2>
+      <p>Henter live BTC/USD-data og analyserer trend (EMA), momentum (RSI/MACD), volum, support/demand- og resistance/supply-soner, candlestick-mønstre og historiske prismønstre for å foreslå en retning.</p>
+      <div class="tip-box">⚠ Dette er et analyseverktøy, ikke en autotrader. Ingen ordre sendes, og ingen API-nøkler brukes. Signalet er sannsynlighetsbasert og kan ta feil — bruk det som ÉN av flere faktorer i egen analyse, i tråd med Regel 6, 9 og 10.</div>
+
+      <div class="two-col" style="margin-top:4px; align-items:end;">
+        <div class="form-row" style="margin-bottom:0">
+          <label>Tidsramme</label>
+          <select id="bot-timeframe" onchange="runBotAnalysis()">
+            <option value="900">15 minutter</option>
+            <option value="3600" selected>1 time</option>
+            <option value="21600">6 timer</option>
+            <option value="86400">1 dag</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:14px; align-items:center; justify-content:flex-end; flex-wrap:wrap;">
+          <label class="bot-toggle">
+            <input type="checkbox" id="bot-autorefresh" onchange="toggleAutoRefresh()"> Auto-oppdater (60s)
+          </label>
+          <button class="btn btn-sm" onclick="runBotAnalysis()">Analyser nå →</button>
+        </div>
+      </div>
+      <div class="bot-status" id="bot-status" style="margin-top:12px">Klar. Trykk «Analyser nå» for å hente ferske data fra Coinbase.</div>
+    </div>
+
+    <div class="card" id="bot-result-card" style="display:none">
+      <div class="card-title">Signal</div>
+      <div class="signal-hero">
+        <div class="signal-badge neutral" id="bot-signal-badge">—</div>
+        <div>
+          <div class="result-label">Konfidens</div>
+          <div class="confidence-track"><div class="confidence-fill" id="bot-confidence-fill" style="width:0%;background:var(--accent2)"></div></div>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px" id="bot-confidence-label">0%</div>
+        </div>
+        <div style="margin-left:auto; text-align:right">
+          <div class="result-label">BTC/USD</div>
+          <div class="result-val accent" id="bot-price">—</div>
+          <div class="factor-note" id="bot-change">—</div>
+        </div>
+      </div>
+      <div class="factor-grid" id="bot-factor-grid"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Support / Demand-soner</div>
+        <div class="zone-list" id="bot-demand-zones"><span class="factor-note">Ingen data ennå.</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Resistance / Supply-soner</div>
+        <div class="zone-list" id="bot-supply-zones"><span class="factor-note">Ingen data ennå.</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Pris & Soner</div>
+      <canvas id="bot-chart" width="900" height="260"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Historisk mønstergjenkjenning</div>
+      <p>Sammenligner de siste prisbevegelsene med lignende bevegelser tidligere i datasettet (basert på formen på kursen, ikke absolutt pris), og ser hva som historisk skjedde i etterkant. Eksperimentelt — begrenset datagrunnlag gir lav statistisk pålitelighet.</p>
+      <div class="match-list" id="bot-pattern-matches"><span class="factor-note">Ingen data ennå.</span></div>
     </div>
   </section>
 
@@ -915,6 +1029,407 @@ const gg = document.getElementById('glossary-grid');
 glossaryData.forEach(item => {
   gg.innerHTML += `<div class="gloss-card"><div class="gloss-term">${item.term}</div><div class="gloss-def">${item.def}</div></div>`;
 });
+
+// ===================== BOT SIGNAL ENGINE =====================
+let botAutoTimer = null;
+
+async function fetchCandles(product, granularity) {
+  const url = `https://api.exchange.coinbase.com/products/${product}/candles?granularity=${granularity}`;
+  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+  if (!res.ok) throw new Error(`API-feil (${res.status})`);
+  const raw = await res.json();
+  if (!Array.isArray(raw) || raw.length < 60) throw new Error('For lite data i svaret fra API');
+  // raw rows: [time, low, high, open, close, volume] — newest first
+  return raw
+    .map(r => ({ time: r[0], low: r[1], high: r[2], open: r[3], close: r[4], volume: r[5] }))
+    .sort((a, b) => a.time - b.time);
+}
+
+function calcEMA(values, period) {
+  const k = 2 / (period + 1);
+  const out = new Array(values.length).fill(null);
+  let prev = null;
+  for (let i = 0; i < values.length; i++) {
+    if (i === period - 1) {
+      prev = values.slice(0, period).reduce((a, b) => a + b, 0) / period;
+      out[i] = prev;
+    } else if (i >= period) {
+      prev = values[i] * k + prev * (1 - k);
+      out[i] = prev;
+    }
+  }
+  return out;
+}
+
+function calcRSI(closes, period = 14) {
+  const out = new Array(closes.length).fill(null);
+  if (closes.length <= period) return out;
+  let gainSum = 0, lossSum = 0;
+  for (let i = 1; i <= period; i++) {
+    const diff = closes[i] - closes[i - 1];
+    if (diff >= 0) gainSum += diff; else lossSum -= diff;
+  }
+  let avgGain = gainSum / period, avgLoss = lossSum / period;
+  out[period] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+  for (let i = period + 1; i < closes.length; i++) {
+    const diff = closes[i] - closes[i - 1];
+    const gain = diff > 0 ? diff : 0;
+    const loss = diff < 0 ? -diff : 0;
+    avgGain = (avgGain * (period - 1) + gain) / period;
+    avgLoss = (avgLoss * (period - 1) + loss) / period;
+    out[i] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+  }
+  return out;
+}
+
+function calcMACD(closes) {
+  const ema12 = calcEMA(closes, 12);
+  const ema26 = calcEMA(closes, 26);
+  const macdLine = closes.map((_, i) => (ema12[i] != null && ema26[i] != null) ? ema12[i] - ema26[i] : null);
+  const macdValues = macdLine.filter(v => v != null);
+  const signalRaw = calcEMA(macdValues, 9);
+  const signalLine = new Array(closes.length).fill(null);
+  let si = 0;
+  for (let i = 0; i < closes.length; i++) {
+    if (macdLine[i] != null) { signalLine[i] = signalRaw[si]; si++; }
+  }
+  return { macdLine, signalLine };
+}
+
+function findPivots(candles, bars = 3) {
+  const highs = [], lows = [];
+  for (let i = bars; i < candles.length - bars; i++) {
+    const win = candles.slice(i - bars, i + bars + 1);
+    if (candles[i].high === Math.max(...win.map(c => c.high))) highs.push({ index: i, price: candles[i].high, volume: candles[i].volume });
+    if (candles[i].low === Math.min(...win.map(c => c.low))) lows.push({ index: i, price: candles[i].low, volume: candles[i].volume });
+  }
+  return { highs, lows };
+}
+
+function clusterZones(pivots, totalCandles, tolerancePct = 0.006) {
+  const sorted = [...pivots].sort((a, b) => a.price - b.price);
+  const zones = [];
+  sorted.forEach(p => {
+    const z = zones.find(z => Math.abs(z.price - p.price) / p.price <= tolerancePct);
+    if (z) {
+      z.touches++;
+      z.price = (z.price * (z.touches - 1) + p.price) / z.touches;
+      z.volume += p.volume;
+      z.lastIndex = Math.max(z.lastIndex, p.index);
+    } else {
+      zones.push({ price: p.price, touches: 1, volume: p.volume, lastIndex: p.index });
+    }
+  });
+  zones.forEach(z => {
+    z.strength = z.touches * 2 + (z.lastIndex / totalCandles) * 3 + Math.min(z.volume / 100, 3);
+  });
+  return zones.sort((a, b) => b.strength - a.strength);
+}
+
+function detectPattern(candles) {
+  const n = candles.length;
+  const last = candles[n - 1], prev = candles[n - 2];
+  const body = Math.abs(last.close - last.open);
+  const range = (last.high - last.low) || 1e-9;
+  const upperWick = last.high - Math.max(last.open, last.close);
+  const lowerWick = Math.min(last.open, last.close) - last.low;
+  const prevBody = Math.abs(prev.close - prev.open);
+  const prevBearish = prev.close < prev.open, prevBullish = prev.close > prev.open;
+  const lastBullish = last.close > last.open, lastBearish = last.close < last.open;
+
+  if (lastBullish && prevBearish && last.open <= prev.close && last.close >= prev.open && body > prevBody) {
+    return { name: 'Bullish Engulfing', score: 1 };
+  }
+  if (lastBearish && prevBullish && last.open >= prev.close && last.close <= prev.open && body > prevBody) {
+    return { name: 'Bearish Engulfing', score: -1 };
+  }
+  if (lowerWick >= body * 2 && upperWick <= body * 0.6 && body / range < 0.4) {
+    return { name: 'Hammer', score: 1 };
+  }
+  if (upperWick >= body * 2 && lowerWick <= body * 0.6 && body / range < 0.4) {
+    return { name: 'Shooting Star', score: -1 };
+  }
+  if (body / range < 0.1) return { name: 'Doji (usikkerhet)', score: 0 };
+  return { name: 'Intet tydelig mønster', score: 0 };
+}
+
+function findHistoricalMatches(candles, windowSize = 20, forwardSize = 5, topK = 5) {
+  const closes = candles.map(c => c.close);
+  const n = closes.length;
+  const currentStart = n - windowSize;
+  if (currentStart - forwardSize < windowSize) return { matches: [], avgForward: null };
+
+  const shape = start => {
+    const base = closes[start];
+    return closes.slice(start, start + windowSize).map(c => (c - base) / base);
+  };
+  const current = shape(currentStart);
+  const meanCur = current.reduce((a, b) => a + b, 0) / windowSize;
+
+  const candidates = [];
+  for (let start = 0; start <= currentStart - windowSize - forwardSize; start++) {
+    const cand = shape(start);
+    const meanCand = cand.reduce((a, b) => a + b, 0) / windowSize;
+    let num = 0, denA = 0, denB = 0;
+    for (let i = 0; i < windowSize; i++) {
+      const da = current[i] - meanCur, db = cand[i] - meanCand;
+      num += da * db; denA += da * da; denB += db * db;
+    }
+    const corr = (denA > 0 && denB > 0) ? num / Math.sqrt(denA * denB) : 0;
+    if (corr > 0.75) {
+      const endIdx = start + windowSize;
+      const forwardReturn = (closes[Math.min(endIdx + forwardSize - 1, n - 1)] - closes[endIdx - 1]) / closes[endIdx - 1];
+      candidates.push({ start, corr, forwardReturn, date: new Date(candles[start].time * 1000) });
+    }
+  }
+  candidates.sort((a, b) => b.corr - a.corr);
+  const matches = candidates.slice(0, topK);
+  const avgForward = matches.length ? matches.reduce((a, m) => a + m.forwardReturn, 0) / matches.length : null;
+  return { matches, avgForward };
+}
+
+function scoreFactors(candles) {
+  const closes = candles.map(c => c.close);
+  const n = closes.length;
+  const price = closes[n - 1];
+  const priceChange = closes[n - 1] - closes[n - 2];
+
+  const rsiArr = calcRSI(closes, 14);
+  const rsiVal = rsiArr[n - 1];
+
+  const e9arr = calcEMA(closes, 9), e21arr = calcEMA(closes, 21), e50arr = calcEMA(closes, 50);
+  const e9 = e9arr[n - 1], e21 = e21arr[n - 1], e50 = e50arr[n - 1];
+
+  const { macdLine, signalLine } = calcMACD(closes);
+  const macdVal = macdLine[n - 1], signalVal = signalLine[n - 1];
+
+  const volumes = candles.map(c => c.volume);
+  const sampleVol = volumes.slice(-20);
+  const avgVol20 = sampleVol.reduce((a, b) => a + b, 0) / sampleVol.length;
+  const lastVol = volumes[n - 1];
+  const volRatio = avgVol20 > 0 ? lastVol / avgVol20 : 1;
+
+  const { highs, lows } = findPivots(candles, 3);
+  const demandZonesAll = clusterZones(lows, n);
+  const supplyZonesAll = clusterZones(highs, n);
+  const belowZones = demandZonesAll.filter(z => z.price < price).sort((a, b) => b.price - a.price);
+  const aboveZones = supplyZonesAll.filter(z => z.price > price).sort((a, b) => a.price - b.price);
+  const recentSlice = closes.slice(-100);
+  const nearestDemand = belowZones[0] || { price: Math.min(...recentSlice), touches: 0 };
+  const nearestSupply = aboveZones[0] || { price: Math.max(...recentSlice), touches: 0 };
+
+  const pattern = detectPattern(candles);
+  const histMatch = findHistoricalMatches(candles);
+
+  const factors = [];
+
+  let trendScore = 0;
+  if (e9 != null && e21 != null && e50 != null) {
+    let pts = 0;
+    pts += price > e50 ? 1 : -1;
+    pts += e9 > e21 ? 1 : -1;
+    pts += e21 > e50 ? 1 : -1;
+    trendScore = pts / 3;
+  }
+  factors.push({ label: 'Trend (EMA 9/21/50)', weight: 20, score: trendScore,
+    detail: e50 != null ? `Pris ${price > e50 ? 'over' : 'under'} EMA50 · EMA9 ${e9 > e21 ? '>' : '<'} EMA21` : 'Utilstrekkelig data' });
+
+  let rsiScore = 0;
+  if (rsiVal != null) rsiScore = Math.max(-1, Math.min(1, (50 - rsiVal) / 25));
+  factors.push({ label: 'RSI (14)', weight: 10, score: rsiScore,
+    detail: rsiVal != null ? `RSI = ${rsiVal.toFixed(1)}${rsiVal > 70 ? ' (overkjøpt)' : rsiVal < 30 ? ' (oversolgt)' : ''}` : 'Utilstrekkelig data' });
+
+  let macdScore = 0;
+  if (macdVal != null && signalVal != null) {
+    const scale = Math.max(price * 0.001, 1e-6);
+    macdScore = Math.max(-1, Math.min(1, (macdVal - signalVal) / scale));
+  }
+  factors.push({ label: 'MACD (12/26/9)', weight: 15, score: macdScore,
+    detail: macdVal != null ? (macdVal > signalVal ? 'MACD over signallinje' : 'MACD under signallinje') : 'Utilstrekkelig data' });
+
+  let volScore = 0;
+  if (priceChange !== 0) volScore = Math.sign(priceChange) * Math.max(-1, Math.min(1, volRatio - 1));
+  factors.push({ label: 'Volumbekreftelse', weight: 10, score: volScore,
+    detail: `Volum ${volRatio.toFixed(2)}x 20-snitt` });
+
+  let zoneScore = 0;
+  const dPrice = nearestDemand.price, sPrice = nearestSupply.price;
+  if (sPrice > dPrice) {
+    const rangePos = (price - dPrice) / (sPrice - dPrice);
+    zoneScore = Math.max(-1, Math.min(1, 1 - 2 * rangePos));
+  }
+  factors.push({ label: 'Sone-posisjon (demand/supply)', weight: 20, score: zoneScore,
+    detail: `Nærmeste demand $${dPrice.toFixed(0)} · supply $${sPrice.toFixed(0)}` });
+
+  factors.push({ label: 'Candlestick-mønster', weight: 10, score: pattern.score, detail: pattern.name });
+
+  let histScore = 0;
+  if (histMatch.avgForward != null) histScore = Math.max(-1, Math.min(1, histMatch.avgForward / 0.02));
+  factors.push({ label: 'Historisk mønstergjenkjenning', weight: 15, score: histScore,
+    detail: histMatch.matches.length ? `${histMatch.matches.length} lignende mønstre funnet` : 'Ingen sterke historiske treff' });
+
+  const totalWeight = factors.reduce((a, f) => a + f.weight, 0);
+  const weightedSum = factors.reduce((a, f) => a + f.score * f.weight, 0);
+  const finalScore = (weightedSum / totalWeight) * 100;
+
+  return {
+    factors, finalScore, price, priceChange,
+    demandZones: belowZones.slice(0, 4), supplyZones: aboveZones.slice(0, 4),
+    histMatch, hasEma50: e50 != null
+  };
+}
+
+async function runBotAnalysis() {
+  const statusEl = document.getElementById('bot-status');
+  const granularity = document.getElementById('bot-timeframe').value;
+  statusEl.className = 'bot-status';
+  statusEl.textContent = 'Henter data fra Coinbase...';
+  try {
+    const candles = await fetchCandles('BTC-USD', granularity);
+    const result = scoreFactors(candles);
+    renderBotResult(result, candles);
+    const tfLabel = document.getElementById('bot-timeframe').selectedOptions[0].text;
+    statusEl.textContent = `Sist oppdatert: ${new Date().toLocaleTimeString('no-NO')} · ${candles.length} candles (${tfLabel}) · Kilde: Coinbase Exchange API`;
+  } catch (err) {
+    statusEl.className = 'bot-status err';
+    statusEl.textContent = `⚠ Kunne ikke hente data: ${err.message}. Prøv igjen om litt.`;
+  }
+}
+
+function renderBotResult(result, candles) {
+  document.getElementById('bot-result-card').style.display = 'block';
+  const { factors, finalScore, price, priceChange, demandZones, supplyZones, histMatch } = result;
+
+  const badge = document.getElementById('bot-signal-badge');
+  let cls, label;
+  if (finalScore >= 40) { cls = 'long'; label = 'LONG (STERK)'; }
+  else if (finalScore >= 15) { cls = 'long'; label = 'LONG'; }
+  else if (finalScore <= -40) { cls = 'short'; label = 'SHORT (STERK)'; }
+  else if (finalScore <= -15) { cls = 'short'; label = 'SHORT'; }
+  else { cls = 'neutral'; label = 'NØYTRAL / RANGE'; }
+  badge.className = `signal-badge ${cls}`;
+  badge.textContent = label;
+
+  const confidence = Math.min(95, Math.round(Math.abs(finalScore)));
+  const fill = document.getElementById('bot-confidence-fill');
+  fill.style.width = confidence + '%';
+  fill.style.background = cls === 'long' ? 'var(--green)' : cls === 'short' ? 'var(--red)' : 'var(--accent2)';
+  document.getElementById('bot-confidence-label').textContent = confidence + '%';
+
+  document.getElementById('bot-price').textContent = `$${price.toFixed(0)}`;
+  const prevClose = price - priceChange;
+  const changePct = prevClose !== 0 ? (priceChange / prevClose) * 100 : 0;
+  const changeEl = document.getElementById('bot-change');
+  changeEl.textContent = `${changePct >= 0 ? '+' : ''}${changePct.toFixed(2)}% siste candle`;
+  changeEl.style.color = changePct >= 0 ? 'var(--green)' : 'var(--red)';
+
+  const grid = document.getElementById('bot-factor-grid');
+  grid.innerHTML = factors.map(f => {
+    const pct = ((Math.max(-1, Math.min(1, f.score)) + 1) / 2) * 100;
+    const color = f.score > 0.15 ? 'var(--green)' : f.score < -0.15 ? 'var(--red)' : 'var(--accent2)';
+    const verdict = f.score > 0.15 ? '↑ Bullish' : f.score < -0.15 ? '↓ Bearish' : '→ Nøytral';
+    return `
+      <div class="factor-card">
+        <div class="factor-name">${f.label} · vekt ${f.weight}</div>
+        <div class="factor-value" style="color:${color}">${verdict}</div>
+        <div class="factor-bar-track"><div class="factor-bar-fill" style="left:${pct}%;background:${color}"></div></div>
+        <div class="factor-note">${f.detail}</div>
+      </div>`;
+  }).join('');
+
+  const zoneHtml = (zones, type) => zones.length ? zones.map(z => `
+    <div class="zone-row ${type}"><span>$${z.price.toFixed(0)}</span><span class="zone-strength">${z.touches} treff</span></div>
+  `).join('') : '<span class="factor-note">Ingen tydelige soner funnet i datasettet.</span>';
+  document.getElementById('bot-demand-zones').innerHTML = zoneHtml(demandZones, 'demand');
+  document.getElementById('bot-supply-zones').innerHTML = zoneHtml(supplyZones, 'supply');
+
+  const matchesEl = document.getElementById('bot-pattern-matches');
+  if (histMatch.matches.length) {
+    matchesEl.innerHTML = histMatch.matches.map(m => `
+      <div class="match-row">
+        <span>${m.date.toLocaleDateString('no-NO')}</span>
+        <span>Likhet ${(m.corr * 100).toFixed(0)}%</span>
+        <span style="color:${m.forwardReturn >= 0 ? 'var(--green)' : 'var(--red)'}">${m.forwardReturn >= 0 ? '+' : ''}${(m.forwardReturn * 100).toFixed(2)}% etterpå</span>
+      </div>`).join('') +
+      `<div class="factor-note" style="margin-top:8px">Gj.snitt bevegelse etter lignende mønstre: ${histMatch.avgForward != null ? (histMatch.avgForward >= 0 ? '+' : '') + (histMatch.avgForward * 100).toFixed(2) + '%' : '—'}</div>`;
+  } else {
+    matchesEl.innerHTML = '<span class="factor-note">Ingen sterke historiske treff (likhet > 75%) funnet i datasettet.</span>';
+  }
+
+  drawBotChart(candles, result);
+}
+
+function drawBotChart(candles, result) {
+  const canvas = document.getElementById('bot-chart');
+  const dpr = window.devicePixelRatio || 1;
+  const cssWidth = canvas.clientWidth || 900;
+  const cssHeight = 260;
+  canvas.width = cssWidth * dpr;
+  canvas.height = cssHeight * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+  const closes = candles.map(c => c.close);
+  const n = closes.length;
+  const padding = { top: 10, right: 64, bottom: 10, left: 10 };
+  const plotW = cssWidth - padding.left - padding.right;
+  const plotH = cssHeight - padding.top - padding.bottom;
+
+  const zonePrices = result.demandZones.slice(0, 2).map(z => z.price).concat(result.supplyZones.slice(0, 2).map(z => z.price));
+  const allPrices = closes.concat(zonePrices);
+  const minP = Math.min(...allPrices), maxP = Math.max(...allPrices);
+  const range = (maxP - minP) || 1;
+
+  const xFor = i => padding.left + (i / (n - 1)) * plotW;
+  const yFor = p => padding.top + plotH - ((p - minP) / range) * plotH;
+
+  const drawZoneLine = (price, color) => {
+    const y = yFor(price);
+    ctx.strokeStyle = color;
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padding.left, y);
+    ctx.lineTo(padding.left + plotW, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = color;
+    ctx.font = '9px monospace';
+    ctx.fillText('$' + price.toFixed(0), padding.left + plotW + 4, y + 3);
+  };
+  result.demandZones.slice(0, 2).forEach(z => drawZoneLine(z.price, 'rgba(0,200,83,0.7)'));
+  result.supplyZones.slice(0, 2).forEach(z => drawZoneLine(z.price, 'rgba(255,61,87,0.7)'));
+
+  if (result.hasEma50) {
+    const e50 = calcEMA(closes, 50);
+    ctx.strokeStyle = 'rgba(245,166,35,0.8)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    let started = false;
+    e50.forEach((v, i) => {
+      if (v == null) return;
+      const x = xFor(i), y = yFor(v);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = '#00e5ff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  closes.forEach((c, i) => {
+    const x = xFor(i), y = yFor(c);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+function toggleAutoRefresh() {
+  const checked = document.getElementById('bot-autorefresh').checked;
+  if (botAutoTimer) { clearInterval(botAutoTimer); botAutoTimer = null; }
+  if (checked) botAutoTimer = setInterval(runBotAnalysis, 60000);
+}
 </script>
 </body>
 </html>

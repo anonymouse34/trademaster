@@ -123,8 +123,9 @@
     max-width: 1000px; margin-left: auto; margin-right: auto;
   }
   .hero-strip img {
-    width: 100%; height: 190px; object-fit: cover; border-radius: var(--radius-md);
-    box-shadow: 0 20px 40px -20px rgba(30,20,10,0.25);
+    width: 100%; height: 190px; object-fit: cover; border-radius: 6px;
+    border: 3px solid #262220;
+    box-shadow: 0 20px 40px -18px rgba(30,20,10,0.32);
   }
   @media (max-width: 720px) {
     .hero-strip { grid-template-columns: repeat(2, 1fr); }
@@ -150,9 +151,52 @@
     opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease;
   }
   .piece.in { opacity: 1; transform: none; }
+
+  /* Wall backdrop the framed painting "hangs" on */
+  .wall {
+    position: relative;
+    padding: 46px 36px 54px;
+    background:
+      radial-gradient(120% 90% at 18% -10%, rgba(255,255,255,0.5), transparent 55%),
+      linear-gradient(158deg, #efe8db 0%, #e6dcc9 46%, #ded2ba 100%);
+    overflow: hidden;
+  }
+  .wall::before, .wall::after {
+    /* soft ambient light falling on the wall */
+    content: ''; position: absolute; border-radius: 50%; filter: blur(50px); pointer-events: none;
+  }
+  .wall::before { width: 260px; height: 260px; background: rgba(255,255,255,0.55); top: -90px; left: -60px; }
+  .wall::after { width: 220px; height: 220px; background: rgba(120,100,70,0.10); bottom: -80px; right: -50px; }
+
+  .wall-trees {
+    position: absolute; opacity: 0.15; mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  .frame-mat {
+    position: relative; z-index: 1;
+    background: #fbfaf7;
+    padding: 14px;
+    border-radius: 3px;
+    box-shadow:
+      0 30px 50px -22px rgba(35,26,16,0.38),
+      0 6px 14px -6px rgba(35,26,16,0.18);
+  }
+  .frame-hook {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    width: 92px; height: 34px; z-index: 0; pointer-events: none;
+    border-top: 1px solid rgba(90,75,55,0.35);
+    border-left: 1px solid rgba(90,75,55,0.35);
+    border-right: 1px solid rgba(90,75,55,0.35);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    opacity: .8;
+  }
+
   .piece-frame {
     position: relative; aspect-ratio: 4 / 5; overflow: hidden; cursor: zoom-in;
     background: var(--bg-soft);
+    border: 3px solid #262220;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
   }
   .piece-frame img {
     width: 100%; height: 100%; object-fit: cover;
@@ -160,7 +204,7 @@
   }
   .piece-frame:hover img { transform: scale(1.045); }
   .piece-frame::after {
-    content: 'Se stort ⤢'; position: absolute; right: 14px; bottom: 14px;
+    content: 'Se stort ⤢'; position: absolute; right: 10px; bottom: 10px;
     background: rgba(29,29,31,0.72); color: #fff; font-size: 11px; font-weight: 600;
     padding: 7px 12px; border-radius: 999px; opacity: 0; transition: opacity .25s ease;
     letter-spacing: .02em;
@@ -334,8 +378,20 @@
     <div class="grid" id="grid">
 
       <article class="piece reveal" data-index="0">
-        <div class="piece-frame">
-          <img src="images/painting-blue.jpg" alt="Dypet — blått abstrakt maleri">
+        <div class="wall">
+          <svg class="wall-trees" style="right:-14px;bottom:-8px;width:190px;height:150px" viewBox="0 0 400 300" aria-hidden="true">
+            <g fill="#5c6b48">
+              <circle cx="300" cy="120" r="68"/><circle cx="352" cy="95" r="46"/>
+              <rect x="292" y="150" width="15" height="95" rx="5"/>
+              <circle cx="222" cy="165" r="50"/><rect x="214" y="188" width="13" height="80" rx="5"/>
+            </g>
+          </svg>
+          <div class="frame-hook"></div>
+          <div class="frame-mat">
+            <div class="piece-frame">
+              <img src="images/painting-blue.jpg" alt="Dypet — blått abstrakt maleri">
+            </div>
+          </div>
         </div>
         <div class="piece-body">
           <span class="piece-tag tag-blue">Abstrakt</span>
@@ -349,8 +405,19 @@
       </article>
 
       <article class="piece reveal" data-index="1">
-        <div class="piece-frame">
-          <img src="images/painting-magenta.jpg" alt="Solvarme — magenta og oransje abstrakt maleri">
+        <div class="wall">
+          <svg class="wall-trees" style="left:-16px;bottom:-10px;width:170px;height:140px" viewBox="0 0 400 300" aria-hidden="true">
+            <g fill="#5c6b48">
+              <circle cx="120" cy="130" r="60"/><circle cx="70" cy="105" r="42"/>
+              <rect x="112" y="158" width="15" height="90" rx="5"/>
+            </g>
+          </svg>
+          <div class="frame-hook"></div>
+          <div class="frame-mat">
+            <div class="piece-frame">
+              <img src="images/painting-magenta.jpg" alt="Solvarme — magenta og oransje abstrakt maleri">
+            </div>
+          </div>
         </div>
         <div class="piece-body">
           <span class="piece-tag tag-terra">Abstrakt</span>
@@ -364,8 +431,20 @@
       </article>
 
       <article class="piece reveal" data-index="2">
-        <div class="piece-frame">
-          <img src="images/painting-face.jpg" alt="Skygge og gull — figurativt maleri av et ansikt">
+        <div class="wall">
+          <svg class="wall-trees" style="right:-14px;bottom:-8px;width:190px;height:150px" viewBox="0 0 400 300" aria-hidden="true">
+            <g fill="#5c6b48">
+              <circle cx="300" cy="120" r="68"/><circle cx="352" cy="95" r="46"/>
+              <rect x="292" y="150" width="15" height="95" rx="5"/>
+              <circle cx="222" cy="165" r="50"/><rect x="214" y="188" width="13" height="80" rx="5"/>
+            </g>
+          </svg>
+          <div class="frame-hook"></div>
+          <div class="frame-mat">
+            <div class="piece-frame">
+              <img src="images/painting-face.jpg" alt="Skygge og gull — figurativt maleri av et ansikt">
+            </div>
+          </div>
         </div>
         <div class="piece-body">
           <span class="piece-tag tag-mustard">Figurativ</span>
@@ -379,8 +458,19 @@
       </article>
 
       <article class="piece reveal" data-index="3">
-        <div class="piece-frame">
-          <img src="images/painting-pop.jpg" alt="Innelåst — fargerikt pop-art maleri">
+        <div class="wall">
+          <svg class="wall-trees" style="left:-16px;bottom:-10px;width:170px;height:140px" viewBox="0 0 400 300" aria-hidden="true">
+            <g fill="#5c6b48">
+              <circle cx="120" cy="130" r="60"/><circle cx="70" cy="105" r="42"/>
+              <rect x="112" y="158" width="15" height="90" rx="5"/>
+            </g>
+          </svg>
+          <div class="frame-hook"></div>
+          <div class="frame-mat">
+            <div class="piece-frame">
+              <img src="images/painting-pop.jpg" alt="Innelåst — fargerikt pop-art maleri">
+            </div>
+          </div>
         </div>
         <div class="piece-body">
           <span class="piece-tag tag-plum">Pop-art</span>
